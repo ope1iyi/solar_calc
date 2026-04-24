@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block body %}
+<div class="container result-box">
+    <h1>Results</h1>
+    <h2>After entering the inputs, the results of the calculations will be shown here</h2>
+
+    <p><strong>CAPEX:</strong> {{ capex }}</p>
+    <p><strong>NPV:</strong> {{ npv }}</p>
+    <p><strong>IRR:</strong> {{ irr }}</p>
+
+    <a href="/">Go Back</a>
+</div>
+{% endblock %}

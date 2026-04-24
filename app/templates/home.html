@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %} Energy-Solar Doc{% endblock %}
+
+{% block body %}
+<!-- NAV -->
+<nav>
+  <div class="logo">Energy<span>IQ</span></div>
+  <ul class="nav-links">
+    <li><a href="#">Features</a></li>
+    <li><a href="#">How it works</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+  <div style="display:flex;gap:0.75rem;align-items:center;">
+    <a href="/login" class="btn btn-outline">Log in</a>
+    <a href="/login" class="btn btn-primary">Get started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-tag">&#9889; Smart Energy Analysis</span>
+    <h1>Understand your <em>energy</em> at a glance</h1>
+    <p>Enter your energy readings and instantly get a breakdown of your consumption, cost estimates, and actionable insights to help you save.</p>
+    <div class="hero-actions">
+      <a href="/login" class="btn btn-primary btn-lg">Start analysing &rarr;</a>
+      <span class="hero-note">No credit card required</span>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="visual-header">Your Energy Summary</div>
+    <div class="gauge-wrap">
+      <div class="gauge-label">342 kWh</div>
+      <div class="gauge-sub">Monthly consumption</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-item">
+        <div class="bar-info"><span>Heating</span><span>148 kWh</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:43%"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-info"><span>Appliances</span><span>95 kWh</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:28%"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-info"><span>Lighting</span><span>62 kWh</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:18%"></div></div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-info"><span>Other</span><span>37 kWh</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:11%"></div></div>
+      </div>
+    </div>
+    <div style="background:var(--amber-light);border-radius:10px;padding:0.85rem 1rem;display:flex;gap:0.75rem;align-items:flex-start;margin-top:0.5rem;">
+      <span style="font-size:1.1rem;">&#128161;</span>
+      <p style="font-size:0.82rem;color:#633806;line-height:1.5;">Switching to LED bulbs could reduce your lighting usage by up to <strong>40%</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="features-inner">
+    <div class="section-label">What we offer</div>
+    <div class="section-title">Everything you need to manage energy</div>
+    <div class="feature-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Real-time analysis</h3>
+        <p>Input your meter readings and get instant breakdowns of your usage patterns and trends.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <h3>Smart insights</h3>
+        <p>Receive personalised recommendations to reduce your energy footprint and lower your bills.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3>Cost estimation</h3>
+        <p>Automatically calculate estimated costs based on your input energy values and local tariffs.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <h3>Historical tracking</h3>
+        <p>View past submissions side by side to track how your consumption changes over time.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="section-label">Simple process</div>
+  <div class="section-title">Up and running in minutes</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h4>Create your account</h4>
+      <p>Sign up with your email and log in securely to your personal dashboard.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h4>Enter your readings</h4>
+      <p>Input your energy values — electricity, gas, or both — using our clean form.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h4>View your results</h4>
+      <p>Instantly see your breakdown, cost estimate, and tips to improve efficiency.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <h4>Track over time</h4>
+      <p>Submit readings regularly and watch your energy story unfold over months.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Ready to take control of your energy?</h2>
+  <p>Join users who are already saving time and money with EnergyIQ.</p>
+  <a href="/login" class="btn btn-white btn-lg">Get started for free &rarr;</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo" style="font-size:1rem;">Energy<span>IQ</span></div>
+  <div>&copy; 2026 EnergyIQ. All rights reserved.</div>
+  <div style="display:flex;gap:1.5rem;">
+    <a href="#" style="color:var(--muted);text-decoration:none;">Privacy</a>
+    <a href="#" style="color:var(--muted);text-decoration:none;">Terms</a>
+  </div>
+</footer>
+{% endblock %}

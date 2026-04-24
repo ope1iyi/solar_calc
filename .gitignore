@@ -1,0 +1,8 @@
+__pycache
+*.pyc
+
+virtual environment
+.fenv
+fenv
+venv
+.venv

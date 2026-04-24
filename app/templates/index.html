@@ -1,0 +1,314 @@
+{% extends 'base.html' %}
+
+{% block title %} Calculate Energy {% endblock %}
+
+{%  block body %}
+<div class="container">
+    <h1>Solar Feasibility Calcualtor</h1>
+
+    <form method="POST" action="{{ url_for('calculator.result') }}">
+        <label>Company Type:</label><br>
+        <select name="company_type">
+            <option value="industrial">Industrial</option>
+            <option value="commercial">Commercial</option>
+            <option value="manufacturing">Manufacturing</option>
+            <option value="residential">Residential</option>
+        </select><br><br>
+
+        <label>Generator Type:</label><br>
+        <select name="generator">
+            <option value="diesel">Diesel</option>
+            <option value="petrol">Petrol</option>
+            <option value="gas">     Gas</option>
+        </select><br><br>
+
+        <label>Operating Hours (per day):</label>
+        <input type="number" name="hours"><br><br>
+
+        <label>Load Demand (kW):</label>
+        <input type="number" name="load"><br><br>
+
+        <label>Fuel Cost (per liter):</label>
+        <input type="number" name="fuel_cost"><br><br>
+
+        <button type="submit">Calculate</button>
+    </form>
+</div>
+
+
+<!-- ========== DASHBOARD VIEW ========== -->
+<div id="dashboard-view">
+  <div class="dash-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-label">Menu</div>
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        History
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Reports
+      </a>
+      <div class="sidebar-label" style="margin-top:1rem;">Account</div>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        Settings
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <div class="page-header">
+        <h1>Energy Dashboard</h1>
+        <p id="dash-subtitle">Enter your readings below to get instant results</p>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Consumption</div>
+          <div class="stat-value" id="stat-total">—</div>
+          <span class="stat-badge badge-green" id="stat-total-badge" style="display:none;"></span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Est. Monthly Cost</div>
+          <div class="stat-value" id="stat-cost">—</div>
+          <span class="stat-badge badge-amber" id="stat-cost-badge" style="display:none;"></span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Carbon Footprint</div>
+          <div class="stat-value" id="stat-carbon">—</div>
+          <span class="stat-badge badge-amber" id="stat-carbon-badge" style="display:none;"></span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Efficiency Rating</div>
+          <div class="stat-value" id="stat-rating">—</div>
+          <span class="stat-badge" id="stat-rating-badge" style="display:none;"></span>
+        </div>
+      </div>
+
+      <!-- INPUT + RESULTS -->
+      <div class="content-grid">
+
+        <!-- INPUT FORM -->
+        <div class="card">
+          <h3>Enter Energy Readings</h3>
+          <!-- Flask form action hook: action="{{ url_for('calculator.result') }}" method="POST" -->
+          <div class="input-form">
+            <div class="form-group">
+              <label>Energy type</label>
+              <select id="energy-type">
+                <option value="electricity">Electricity</option>
+                <option value="gas">Gas</option>
+                <option value="both">Both</option>
+              </select>
+            </div>
+
+            <div class="input-row">
+              <div class="form-group">
+                <label>Electricity</label>
+                <div class="unit-input">
+                  <input type="number" id="electricity-val" placeholder="0.00" min="0" step="0.01"/>
+                  <span class="unit-tag">kWh</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Gas</label>
+                <div class="unit-input">
+                  <input type="number" id="gas-val" placeholder="0.00" min="0" step="0.01"/>
+                  <span class="unit-tag">m³</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Billing period</label>
+              <select id="period">
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="annual">Annual</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Tariff rate (per kWh)</label>
+              <div class="unit-input">
+                <input type="number" id="tariff" placeholder="0.28" min="0" step="0.001" value="0.28"/>
+                <span class="unit-tag">£</span>
+              </div>
+            </div>
+
+            <hr class="divider"/>
+
+            <button class="btn btn-primary" onclick="calculate()">Calculate results &rarr;</button>
+          </div>
+        </div>
+
+        <!-- RESULTS PANEL -->
+        <div class="card">
+          <h3>Results</h3>
+
+          <div class="placeholder-msg" id="placeholder">
+            <div class="big">&#9889;</div>
+            Enter your readings on the left and hit <strong>Calculate</strong> to see your results here.
+          </div>
+
+          <div class="result-section" id="results-panel">
+            <div class="result-row">
+              <span class="label">Electricity usage</span>
+              <span class="value" id="r-elec">—</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Gas usage (converted)</span>
+              <span class="value" id="r-gas">—</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Total energy</span>
+              <span class="value green" id="r-total">—</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Estimated cost</span>
+              <span class="value amber" id="r-cost">—</span>
+            </div>
+            <div class="result-row">
+              <span class="label">CO₂ equivalent</span>
+              <span class="value" id="r-co2">—</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Efficiency rating</span>
+              <span class="value" id="r-rating">—</span>
+            </div>
+
+            <div class="bar-visual">
+              <div class="bar-title">Breakdown by source</div>
+              <div class="bv-row">
+                <div class="bv-info"><span class="bl">Electricity</span><span class="bv" id="b-elec-pct">—</span></div>
+                <div class="bv-track"><div class="bv-fill" id="b-elec-bar" style="background:var(--green);width:0%"></div></div>
+              </div>
+              <div class="bv-row">
+                <div class="bv-info"><span class="bl">Gas</span><span class="bv" id="b-gas-pct">—</span></div>
+                <div class="bv-track"><div class="bv-fill" id="b-gas-bar" style="background:var(--amber);width:0%"></div></div>
+              </div>
+            </div>
+
+            <div class="tip-box" id="tip-box">
+              <span class="tip-icon">&#128161;</span>
+              <p id="tip-text">Loading tip...</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ========== JS ========== -->
+<script>
+  /* Demo login — replace with real Flask form POST */
+  function demoLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value;
+    if (!email) return;
+    const name = email.split('@')[0];
+    const initials = name.slice(0,2).toUpperCase();
+
+    document.getElementById('login-view').style.display = 'none';
+    document.getElementById('dashboard-view').style.display = 'flex';
+
+    document.getElementById('nav-greeting').textContent = 'Hello, ' + name;
+    document.getElementById('nav-greeting').style.display = 'inline';
+    document.getElementById('nav-avatar').textContent = initials;
+    document.getElementById('nav-avatar').style.display = 'flex';
+    document.getElementById('logout-btn').style.display = 'inline-block';
+  }
+
+  function logout() {
+    document.getElementById('login-view').style.display = 'flex';
+    document.getElementById('dashboard-view').style.display = 'none';
+    document.getElementById('nav-greeting').style.display = 'none';
+    document.getElementById('nav-avatar').style.display = 'none';
+    document.getElementById('logout-btn').style.display = 'none';
+    // Flask: window.location.href = '/logout';
+  }
+
+  /* Calculation logic — replace with Flask POST + Jinja2 result rendering */
+  function calculate() {
+    const elec = parseFloat(document.getElementById('electricity-val').value) || 0;
+    const gasM3 = parseFloat(document.getElementById('gas-val').value) || 0;
+    const tariff = parseFloat(document.getElementById('tariff').value) || 0.28;
+
+    /* Gas conversion: 1 m³ ≈ 10.55 kWh */
+    const gasKwh = gasM3 * 10.55;
+    const total = elec + gasKwh;
+
+    if (total === 0) {
+      alert('Please enter at least one energy value.');
+      return;
+    }
+
+    const cost = total * tariff;
+    const co2 = (elec * 0.233) + (gasKwh * 0.184); // kg CO2e
+    const elecPct = total > 0 ? Math.round((elec / total) * 100) : 0;
+    const gasPct = 100 - elecPct;
+
+    let rating, ratingClass;
+    if (total < 200) { rating = 'A — Excellent'; ratingClass = 'badge-green'; }
+    else if (total < 400) { rating = 'B — Good'; ratingClass = 'badge-green'; }
+    else if (total < 600) { rating = 'C — Average'; ratingClass = 'badge-amber'; }
+    else { rating = 'D — High usage'; ratingClass = 'badge-red'; }
+
+    const tips = [
+      'Switching to LED bulbs could reduce lighting costs by up to 40%.',
+      'Setting your thermostat 1°C lower could save up to 10% on heating.',
+      'Washing clothes at 30°C instead of 40°C uses around 40% less energy.',
+      'Unplugging devices on standby can save up to £50 per year.',
+      'Installing loft insulation can cut heat loss by up to 25%.'
+    ];
+    const tip = tips[Math.floor(Math.random() * tips.length)];
+
+    /* Update stat cards */
+    document.getElementById('stat-total').textContent = total.toFixed(1) + ' kWh';
+    document.getElementById('stat-cost').textContent = '£' + cost.toFixed(2);
+    document.getElementById('stat-carbon').textContent = co2.toFixed(1) + ' kg';
+    document.getElementById('stat-rating').textContent = rating.split(' ')[0];
+
+    const tb = document.getElementById('stat-total-badge');
+    tb.textContent = 'Updated now'; tb.style.display = 'inline-block';
+
+    const rb = document.getElementById('stat-rating-badge');
+    rb.textContent = rating; rb.className = 'stat-badge ' + ratingClass;
+    rb.style.display = 'inline-block';
+
+    /* Update results panel */
+    document.getElementById('r-elec').textContent = elec.toFixed(1) + ' kWh';
+    document.getElementById('r-gas').textContent = gasKwh.toFixed(1) + ' kWh';
+    document.getElementById('r-total').textContent = total.toFixed(1) + ' kWh';
+    document.getElementById('r-cost').textContent = '£' + cost.toFixed(2);
+    document.getElementById('r-co2').textContent = co2.toFixed(2) + ' kg CO₂e';
+    document.getElementById('r-rating').textContent = rating;
+    document.getElementById('tip-text').textContent = tip;
+
+    document.getElementById('b-elec-pct').textContent = elecPct + '%';
+    document.getElementById('b-gas-pct').textContent = gasPct + '%';
+    setTimeout(() => {
+      document.getElementById('b-elec-bar').style.width = elecPct + '%';
+      document.getElementById('b-gas-bar').style.width = gasPct + '%';
+    }, 50);
+
+    document.getElementById('placeholder').style.display = 'none';
+    document.getElementById('results-panel').classList.add('visible');
+  }
+
+</script>
+{% endblock %}
