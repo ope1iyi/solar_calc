@@ -1,42 +1,9 @@
 {% extends 'base.html' %}
 
-{% block title %} Calculate Energy {% endblock %}
+{% block title %} Solar Feasibility Calculator {% endblock %}
 
-{%  block body %}
-<div class="container">
-    <h1>Solar Feasibility Calcualtor</h1>
+{% block body %}
 
-    <form method="POST" action="{{ url_for('calculator.result') }}">
-        <label>Company Type:</label><br>
-        <select name="company_type">
-            <option value="industrial">Industrial</option>
-            <option value="commercial">Commercial</option>
-            <option value="manufacturing">Manufacturing</option>
-            <option value="residential">Residential</option>
-        </select><br><br>
-
-        <label>Generator Type:</label><br>
-        <select name="generator">
-            <option value="diesel">Diesel</option>
-            <option value="petrol">Petrol</option>
-            <option value="gas">     Gas</option>
-        </select><br><br>
-
-        <label>Operating Hours (per day):</label>
-        <input type="number" name="hours"><br><br>
-
-        <label>Load Demand (kW):</label>
-        <input type="number" name="load"><br><br>
-
-        <label>Fuel Cost (per liter):</label>
-        <input type="number" name="fuel_cost"><br><br>
-
-        <button type="submit">Calculate</button>
-    </form>
-</div>
-
-
-<!-- ========== DASHBOARD VIEW ========== -->
 <div id="dashboard-view">
   <div class="dash-layout">
 
@@ -69,246 +36,146 @@
     <!-- MAIN CONTENT -->
     <main class="main">
       <div class="page-header">
-        <h1>Energy Dashboard</h1>
-        <p id="dash-subtitle">Enter your readings below to get instant results</p>
+        <h1>Solar Feasibility Calculator</h1>
+        <p>Fill in your details below to see your solar energy analysis</p>
       </div>
 
       <!-- STAT CARDS -->
       <div class="stat-grid">
         <div class="stat-card">
-          <div class="stat-label">Total Consumption</div>
-          <div class="stat-value" id="stat-total">—</div>
-          <span class="stat-badge badge-green" id="stat-total-badge" style="display:none;"></span>
+          <div class="stat-label">Daily Energy</div>
+          <div class="stat-value">{% if result %}{{ result.daily_energy }} kWh{% else %}—{% endif %}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Est. Monthly Cost</div>
-          <div class="stat-value" id="stat-cost">—</div>
-          <span class="stat-badge badge-amber" id="stat-cost-badge" style="display:none;"></span>
+          <div class="stat-label">Monthly Fuel Cost</div>
+          <div class="stat-value">{% if result %}₦{{ result.monthly_cost }}{% else %}—{% endif %}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Carbon Footprint</div>
-          <div class="stat-value" id="stat-carbon">—</div>
-          <span class="stat-badge badge-amber" id="stat-carbon-badge" style="display:none;"></span>
+          <div class="stat-label">CO₂ Savings</div>
+          <div class="stat-value">{% if result %}{{ result.co2_saved }} kg{% else %}—{% endif %}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Efficiency Rating</div>
-          <div class="stat-value" id="stat-rating">—</div>
-          <span class="stat-badge" id="stat-rating-badge" style="display:none;"></span>
+          <div class="stat-label">Solar Size Needed</div>
+          <div class="stat-value">{% if result %}{{ result.solar_size }} kWp{% else %}—{% endif %}</div>
         </div>
       </div>
 
-      <!-- INPUT + RESULTS -->
+      <!-- INPUT + RESULTS GRID -->
       <div class="content-grid">
 
-        <!-- INPUT FORM -->
+        <!-- CALCULATOR FORM -->
         <div class="card">
-          <h3>Enter Energy Readings</h3>
-          <!-- Flask form action hook: action="{{ url_for('calculator.result') }}" method="POST" -->
-          <div class="input-form">
+          <h3>Enter Your Details</h3>
+
+          <form method="POST" action="{{ url_for('calculator.result') }}" class="input-form">
+
             <div class="form-group">
-              <label>Energy type</label>
-              <select id="energy-type">
-                <option value="electricity">Electricity</option>
+              <label for="company_type">Company Type</label>
+              <select name="company_type" id="company_type">
+                <option value="industrial">Industrial</option>
+                <option value="commercial">Commercial</option>
+                <option value="manufacturing">Manufacturing</option>
+                <option value="residential">Residential</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="generator">Generator Type</label>
+              <select name="generator" id="generator">
+                <option value="diesel">Diesel</option>
+                <option value="petrol">Petrol</option>
                 <option value="gas">Gas</option>
-                <option value="both">Both</option>
               </select>
             </div>
 
             <div class="input-row">
               <div class="form-group">
-                <label>Electricity</label>
+                <label for="hours">Operating Hours</label>
                 <div class="unit-input">
-                  <input type="number" id="electricity-val" placeholder="0.00" min="0" step="0.01"/>
-                  <span class="unit-tag">kWh</span>
+                  <input type="number" name="hours" id="hours" placeholder="0" min="0" max="24" step="0.5" required />
+                  <span class="unit-tag">hrs/day</span>
                 </div>
               </div>
+
               <div class="form-group">
-                <label>Gas</label>
+                <label for="load">Load Demand</label>
                 <div class="unit-input">
-                  <input type="number" id="gas-val" placeholder="0.00" min="0" step="0.01"/>
-                  <span class="unit-tag">m³</span>
+                  <input type="number" name="load" id="load" placeholder="0" min="0" step="0.1" required />
+                  <span class="unit-tag">kW</span>
                 </div>
               </div>
             </div>
 
             <div class="form-group">
-              <label>Billing period</label>
-              <select id="period">
-                <option value="monthly">Monthly</option>
-                <option value="quarterly">Quarterly</option>
-                <option value="annual">Annual</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label>Tariff rate (per kWh)</label>
+              <label for="fuel_cost">Fuel Cost (per litre)</label>
               <div class="unit-input">
-                <input type="number" id="tariff" placeholder="0.28" min="0" step="0.001" value="0.28"/>
-                <span class="unit-tag">£</span>
+                <input type="number" name="fuel_cost" id="fuel_cost" placeholder="0.00" min="0" step="0.01" required />
+                <span class="unit-tag">&#8358;</span>
               </div>
             </div>
 
-            <hr class="divider"/>
+            <hr class="divider" />
 
-            <button class="btn btn-primary" onclick="calculate()">Calculate results &rarr;</button>
-          </div>
+            <button type="submit" class="btn btn-primary">Calculate &rarr;</button>
+          </form>
         </div>
 
         <!-- RESULTS PANEL -->
         <div class="card">
           <h3>Results</h3>
 
-          <div class="placeholder-msg" id="placeholder">
-            <div class="big">&#9889;</div>
-            Enter your readings on the left and hit <strong>Calculate</strong> to see your results here.
+          {% if result %}
+          <div class="result-section visible">
+            <div class="result-row">
+              <span class="label">Daily Energy Consumption</span>
+              <span class="value green">{{ result.daily_energy }} kWh</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Monthly Energy Consumption</span>
+              <span class="value">{{ result.monthly_energy }} kWh</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Daily Fuel Used</span>
+              <span class="value">{{ result.daily_fuel }} litres</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Daily Fuel Cost</span>
+              <span class="value amber">&#8358;{{ result.daily_cost }}</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Monthly Fuel Cost</span>
+              <span class="value amber">&#8358;{{ result.monthly_cost }}</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Recommended Solar Size</span>
+              <span class="value green">{{ result.solar_size }} kWp</span>
+            </div>
+            <div class="result-row">
+              <span class="label">CO₂ Savings (monthly)</span>
+              <span class="value">{{ result.co2_saved }} kg</span>
+            </div>
+            <div class="result-row">
+              <span class="label">Payback Period</span>
+              <span class="value">{{ result.payback }} years</span>
+            </div>
+
+            <div class="tip-box" style="margin-top:1.25rem;">
+              <span class="tip-icon">&#9728;</span>
+              <p>A <strong>{{ result.solar_size }} kWp</strong> solar installation could eliminate your generator costs and save approximately <strong>&#8358;{{ result.monthly_cost }}</strong> every month.</p>
+            </div>
           </div>
 
-          <div class="result-section" id="results-panel">
-            <div class="result-row">
-              <span class="label">Electricity usage</span>
-              <span class="value" id="r-elec">—</span>
-            </div>
-            <div class="result-row">
-              <span class="label">Gas usage (converted)</span>
-              <span class="value" id="r-gas">—</span>
-            </div>
-            <div class="result-row">
-              <span class="label">Total energy</span>
-              <span class="value green" id="r-total">—</span>
-            </div>
-            <div class="result-row">
-              <span class="label">Estimated cost</span>
-              <span class="value amber" id="r-cost">—</span>
-            </div>
-            <div class="result-row">
-              <span class="label">CO₂ equivalent</span>
-              <span class="value" id="r-co2">—</span>
-            </div>
-            <div class="result-row">
-              <span class="label">Efficiency rating</span>
-              <span class="value" id="r-rating">—</span>
-            </div>
-
-            <div class="bar-visual">
-              <div class="bar-title">Breakdown by source</div>
-              <div class="bv-row">
-                <div class="bv-info"><span class="bl">Electricity</span><span class="bv" id="b-elec-pct">—</span></div>
-                <div class="bv-track"><div class="bv-fill" id="b-elec-bar" style="background:var(--green);width:0%"></div></div>
-              </div>
-              <div class="bv-row">
-                <div class="bv-info"><span class="bl">Gas</span><span class="bv" id="b-gas-pct">—</span></div>
-                <div class="bv-track"><div class="bv-fill" id="b-gas-bar" style="background:var(--amber);width:0%"></div></div>
-              </div>
-            </div>
-
-            <div class="tip-box" id="tip-box">
-              <span class="tip-icon">&#128161;</span>
-              <p id="tip-text">Loading tip...</p>
-            </div>
+          {% else %}
+          <div class="placeholder-msg">
+            <div class="big">&#9728;</div>
+            Fill in your generator details on the left and hit <strong>Calculate</strong> to see your solar feasibility results here.
           </div>
+          {% endif %}
+
         </div>
-
       </div>
     </main>
   </div>
 </div>
 
-<!-- ========== JS ========== -->
-<script>
-  /* Demo login — replace with real Flask form POST */
-  function demoLogin(e) {
-    e.preventDefault();
-    const email = document.getElementById('email').value;
-    if (!email) return;
-    const name = email.split('@')[0];
-    const initials = name.slice(0,2).toUpperCase();
-
-    document.getElementById('login-view').style.display = 'none';
-    document.getElementById('dashboard-view').style.display = 'flex';
-
-    document.getElementById('nav-greeting').textContent = 'Hello, ' + name;
-    document.getElementById('nav-greeting').style.display = 'inline';
-    document.getElementById('nav-avatar').textContent = initials;
-    document.getElementById('nav-avatar').style.display = 'flex';
-    document.getElementById('logout-btn').style.display = 'inline-block';
-  }
-
-  function logout() {
-    document.getElementById('login-view').style.display = 'flex';
-    document.getElementById('dashboard-view').style.display = 'none';
-    document.getElementById('nav-greeting').style.display = 'none';
-    document.getElementById('nav-avatar').style.display = 'none';
-    document.getElementById('logout-btn').style.display = 'none';
-    // Flask: window.location.href = '/logout';
-  }
-
-  /* Calculation logic — replace with Flask POST + Jinja2 result rendering */
-  function calculate() {
-    const elec = parseFloat(document.getElementById('electricity-val').value) || 0;
-    const gasM3 = parseFloat(document.getElementById('gas-val').value) || 0;
-    const tariff = parseFloat(document.getElementById('tariff').value) || 0.28;
-
-    /* Gas conversion: 1 m³ ≈ 10.55 kWh */
-    const gasKwh = gasM3 * 10.55;
-    const total = elec + gasKwh;
-
-    if (total === 0) {
-      alert('Please enter at least one energy value.');
-      return;
-    }
-
-    const cost = total * tariff;
-    const co2 = (elec * 0.233) + (gasKwh * 0.184); // kg CO2e
-    const elecPct = total > 0 ? Math.round((elec / total) * 100) : 0;
-    const gasPct = 100 - elecPct;
-
-    let rating, ratingClass;
-    if (total < 200) { rating = 'A — Excellent'; ratingClass = 'badge-green'; }
-    else if (total < 400) { rating = 'B — Good'; ratingClass = 'badge-green'; }
-    else if (total < 600) { rating = 'C — Average'; ratingClass = 'badge-amber'; }
-    else { rating = 'D — High usage'; ratingClass = 'badge-red'; }
-
-    const tips = [
-      'Switching to LED bulbs could reduce lighting costs by up to 40%.',
-      'Setting your thermostat 1°C lower could save up to 10% on heating.',
-      'Washing clothes at 30°C instead of 40°C uses around 40% less energy.',
-      'Unplugging devices on standby can save up to £50 per year.',
-      'Installing loft insulation can cut heat loss by up to 25%.'
-    ];
-    const tip = tips[Math.floor(Math.random() * tips.length)];
-
-    /* Update stat cards */
-    document.getElementById('stat-total').textContent = total.toFixed(1) + ' kWh';
-    document.getElementById('stat-cost').textContent = '£' + cost.toFixed(2);
-    document.getElementById('stat-carbon').textContent = co2.toFixed(1) + ' kg';
-    document.getElementById('stat-rating').textContent = rating.split(' ')[0];
-
-    const tb = document.getElementById('stat-total-badge');
-    tb.textContent = 'Updated now'; tb.style.display = 'inline-block';
-
-    const rb = document.getElementById('stat-rating-badge');
-    rb.textContent = rating; rb.className = 'stat-badge ' + ratingClass;
-    rb.style.display = 'inline-block';
-
-    /* Update results panel */
-    document.getElementById('r-elec').textContent = elec.toFixed(1) + ' kWh';
-    document.getElementById('r-gas').textContent = gasKwh.toFixed(1) + ' kWh';
-    document.getElementById('r-total').textContent = total.toFixed(1) + ' kWh';
-    document.getElementById('r-cost').textContent = '£' + cost.toFixed(2);
-    document.getElementById('r-co2').textContent = co2.toFixed(2) + ' kg CO₂e';
-    document.getElementById('r-rating').textContent = rating;
-    document.getElementById('tip-text').textContent = tip;
-
-    document.getElementById('b-elec-pct').textContent = elecPct + '%';
-    document.getElementById('b-gas-pct').textContent = gasPct + '%';
-    setTimeout(() => {
-      document.getElementById('b-elec-bar').style.width = elecPct + '%';
-      document.getElementById('b-gas-bar').style.width = gasPct + '%';
-    }, 50);
-
-    document.getElementById('placeholder').style.display = 'none';
-    document.getElementById('results-panel').classList.add('visible');
-  }
-
-</script>
 {% endblock %}

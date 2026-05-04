@@ -13,5 +13,5 @@ def home():
 
 @main.errorhandler(404)
 def page_not_found():
-    return "page nor found"
+    return "page not found"
 
